@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0c14">
+<title>안개 저택</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕯️</text></svg>">
+<style>
+  :root { --ink: #0a0c14; --panel: #161c2f; --panel2: #202842; --line: #35405f; --text: #ece5d6; --dim: #a9b1c9; --amber: #f0b35a; --blood: #e0525a; --blue: #8fb4ff;
+    --serif: "Nanum Myeongjo", AppleMyungjo, "Noto Serif KR", "Noto Serif CJK KR", Batang, Georgia, "Songti SC", "Noto Serif SC", SimSun, serif }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent }
+  [hidden] { display: none !important }
+  html { background: var(--ink); color: var(--text); overscroll-behavior: none; scroll-padding-top: 58px; -webkit-text-size-adjust: 100% }
+  body { margin: 0; min-height: 100dvh; word-break: keep-all; overflow-wrap: anywhere; font: 16px/1.5 system-ui, "Apple SD Gothic Neo", "Malgun Gothic", "PingFang SC", "Microsoft YaHei", sans-serif }
+  h1, h2, h3, p, ul { margin: 0; padding: 0 }
+  h1, h2, h3, .serif { font-family: var(--serif); font-weight: 700 }
+  h2 { font-size: 20px; line-height: 1.35 } h3 { font-size: 16px }
+  button, input, select { font: inherit; color: inherit; border: 0; border-radius: 10px }
+  button { cursor: pointer; touch-action: manipulation; text-align: inherit }
+  :focus-visible { outline: 3px solid var(--amber); outline-offset: 2px }
+  svg { display: block; width: 100%; height: 100% }
+  .dim { color: var(--dim); font-size: 14px }
+  .btn { display: block; width: 100%; min-height: 48px; padding: 10px 14px; background: var(--panel2); border: 1px solid var(--line); font-weight: 600; text-align: center }
+  .btn.go { background: var(--amber); border-color: var(--amber); color: #241703 }
+  .btn:disabled { opacity: .5; cursor: default }
+  .small { min-width: 42px; min-height: 42px; padding: 4px 10px; background: var(--panel2); font-size: 14px; text-align: center }
+  select.small, .field { border: 1px solid var(--line) }
+  .field { width: 100%; min-height: 48px; padding: 8px 12px; background: var(--panel2) }
+
+  #app { max-width: 560px; margin: auto; padding: 0 env(safe-area-inset-right) calc(24px + env(safe-area-inset-bottom)) env(safe-area-inset-left) }
+  #bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; align-items: center; padding: calc(6px + env(safe-area-inset-top)) 10px 6px; background: var(--ink) }
+  #info { flex: 1; min-width: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  #clock { font-variant-numeric: tabular-nums; color: var(--dim); min-width: 40px; text-align: right } #clock.hurry { color: var(--blood); font-weight: 700 }
+  #net { padding: 6px 12px; background: #5a1c22; font-size: 14px }
+  #scene { position: relative; aspect-ratio: 5 / 3; overflow: hidden; background: #000 }
+  #scene::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 60% 60%, #f0b35a2e, #0000 60%); animation: flicker 5s infinite }
+  #cap { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: 28px 14px 8px; background: linear-gradient(#0000, #0a0c14e6); display: flex; gap: 10px; align-items: baseline; justify-content: space-between }
+  #cap b { font: 700 24px/1.2 var(--serif) }
+  #meters { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 8px 14px }
+  .meter { font-size: 14px; display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center }
+  .meter i { height: 8px; border-radius: 4px; background: var(--panel2); overflow: hidden } .meter u { display: block; height: 100%; border-radius: 4px; background: var(--blue); transition: width .8s } .meter.f u { background: var(--blood) }
+  .meter b { font-variant-numeric: tabular-nums }
+  .four, .three { display: grid; gap: 8px } .four { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0 10px 8px } .three { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .seat { position: relative; padding: 0; overflow: hidden; border-radius: 10px; background: var(--panel); border: 2px solid var(--line); font-size: 13px; line-height: 1.3; text-align: center; width: 100% }
+  .seat .pic { aspect-ratio: 6 / 5; overflow: hidden } .seat .pic svg { height: auto }
+  .seat b { display: block; padding: 3px 4px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .seat span { display: block; padding: 0 0 4px; color: var(--dim); font-size: 12px; line-height: 1.2 } .seat span.hot { color: #ff8d93; font-weight: 700 }
+  .seat.on { border-color: var(--amber) } .seat.off .pic { filter: grayscale(1) brightness(.5) } .seat.me b { color: var(--amber) }
+  .seat em { position: absolute; top: 4px; right: 4px; padding: 0 6px; border-radius: 9px; background: #0a0c14cc; font-style: normal; color: var(--amber) }
+  button.seat:hover { border-color: var(--amber) }
+  #goal { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; width: calc(100% - 20px); margin: 0 10px 10px; padding: 6px 10px 6px 6px; background: var(--panel); border: 1px solid var(--line); font-size: 14px; line-height: 1.35 }
+  #goal b { color: var(--amber) }
+  #crow { display: grid; grid-template-columns: 44px 1fr; gap: 6px 10px; align-items: center; margin: 0 10px 14px; padding: 10px; background: #11162a; border-left: 3px solid var(--amber); border-radius: 0 10px 10px 0 }
+  #crow .say { grid-column: 1 / -1 } #crow .pic { width: 44px; height: 44px; border-radius: 50%; overflow: hidden } #crow .who { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 30px }
+  #crow p { font-family: var(--serif); font-size: 16.5px; line-height: 1.6; margin-top: 4px; animation: rise .7s both } #crow p:nth-of-type(2) { animation-delay: .35s } #crow p:nth-of-type(3) { animation-delay: .7s } #crow p:nth-of-type(n+4) { animation-delay: 1s }
+  #main { display: grid; gap: 12px; padding: 0 10px }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+  .act { padding: 0; overflow: hidden; background: var(--panel); border: 2px solid var(--line); display: flex; flex-direction: column; width: 100%; font-size: 15px; line-height: 1.35 }
+  .act .pic { aspect-ratio: 5 / 3; width: 100% } .act .in { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; justify-content: space-between } .act b { font-family: var(--serif) }
+  button.act:hover { border-color: var(--amber) } .act.idle { opacity: .72 } .act.did { opacity: 1; border-color: var(--amber) }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px } .tag { padding: 1px 7px; border-radius: 8px; background: var(--panel2); font-size: 13px; color: var(--dim) } .tag.e { color: var(--blue) } .tag.f { color: #ff9aa0 } .tag.x { color: var(--amber) }
+  .row { display: grid; grid-template-columns: 84px 1fr auto; gap: 10px; align-items: center; width: 100%; padding: 0; overflow: hidden; min-height: 52px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; font-size: 15px; line-height: 1.35 }
+  .row .pic { width: 84px; height: 100%; min-height: 52px; align-self: stretch } .row > :nth-child(2) { padding: 6px 0 } .row > :nth-child(3) { padding-right: 12px; text-align: right } .row.none .pic { filter: grayscale(1) brightness(.45) } .row.none b { color: var(--dim); font-weight: 400 } .row .lie { color: #ff8d93 }
+  button.row:hover { border-color: var(--amber) }
+  .row.gear { grid-template-columns: 60px 1fr } .row.gear .pic { width: 60px; height: 60px } .row.gear[aria-pressed=true] { border-color: var(--amber); box-shadow: inset 0 0 0 2px var(--amber) } .stack2 { display: grid; gap: 8px }
+  .gears { display: flex; gap: 5px; margin-top: 4px } .gears .pic { width: 26px; height: 26px }
+  .goalrow { display: grid; grid-template-columns: 46px 1fr; gap: 10px; align-items: center; font-size: 14px; line-height: 1.4 } .goalrow b { font-family: var(--serif); font-size: 15px } .list { display: grid; gap: 8px; list-style: none }
+  .panel { display: grid; gap: 10px; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px }
+  .secret { grid-template-columns: 92px 1fr; border-color: var(--amber); align-items: center } .secret h2 { color: var(--amber) }
+  .said { display: grid; gap: 6px } .said li { display: grid; grid-template-columns: 34px 1fr; gap: 8px; align-items: center; font-size: 15px; line-height: 1.35 } .face { width: 34px; height: 34px; border-radius: 50%; overflow: hidden } .face svg { height: auto }
+  .head { display: grid; gap: 2px }
+  .end { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; align-items: center } .end .pic { width: 64px; height: 74px; border-radius: 8px; overflow: hidden } .end.win { border-color: var(--amber) } .end .pt { font: 700 22px var(--serif); color: var(--amber); text-align: right }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.35 } td, th { padding: 5px 4px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; font-weight: 400 } th { color: var(--dim); font-size: 13px } td.lie { color: #ff8d93 }
+  details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600 }
+
+  #cover { position: relative; min-height: 100dvh; display: grid; align-items: end; justify-items: center; overflow: hidden }
+  #sky { position: absolute; inset: 0 0 auto; height: min(62dvh, 72vw + 120px) } #sky::before { content: ""; position: absolute; inset: auto 0 0; height: 45%; background: linear-gradient(#0000, var(--ink)) }
+  #sky::after { content: ""; position: absolute; inset: -60px 0 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M8 4l-3 13M34 26l-3 13M52 2l-2 9M20 44l-3 12' stroke='%23b9c8ff' stroke-opacity='.35'/%3E%3C/svg%3E"); animation: rain .55s linear infinite }
+  .card { position: relative; z-index: 1; width: min(100%, 460px); display: grid; gap: 12px; padding: 24px 18px calc(24px + env(safe-area-inset-bottom)) }
+  .card::before { content: ""; position: absolute; inset: 40px 0 0; z-index: -1; background: linear-gradient(#0a0c1400, #0a0c14d9 90px) }
+  .card h1 { font-size: 44px; line-height: 1.1; text-shadow: 0 2px 18px #000 } .bar2 { display: flex; gap: 8px; align-items: center } .bar2 > :first-child { flex: 1; min-width: 0 }
+  .code { font: 700 34px/1.2 ui-monospace, Consolas, monospace; letter-spacing: .16em; color: var(--amber) }
+  .who2 li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line) } .who2 { list-style: none }
+
+  dialog { width: min(94vw, 540px); max-height: 88dvh; padding: 16px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px } dialog::backdrop { background: #05060bcc } dialog .stack { display: grid; gap: 12px } dialog ul.how { padding-left: 20px; display: grid; gap: 8px }
+  #card { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; text-align: center; gap: 8px; background: #05060b; opacity: 0; visibility: hidden; pointer-events: none } #card.on { animation: card 2.2s both } #card b { font: 700 34px/1.25 var(--serif) } #card span { color: var(--amber) }
+  #toast { position: fixed; z-index: 30; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); max-width: 90vw; padding: 10px 16px; border-radius: 10px; background: var(--text); color: #151515; opacity: 0; transition: .2s; pointer-events: none } #toast.on { opacity: 1; transform: translate(-50%, 0) }
+  .flash { animation: flash 11s infinite }
+  @keyframes flash { 0%, 91%, 93%, 96%, 100% { opacity: 0 } 92% { opacity: .75 } 94.5% { opacity: .5 } }
+  @keyframes flicker { 0%, 100% { opacity: .9 } 20% { opacity: .55 } 34% { opacity: 1 } 58% { opacity: .65 } 71% { opacity: .95 } }
+  @keyframes rain { to { transform: translate(-14px, 60px) } }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px) } }
+  @keyframes card { 0% { opacity: 0; visibility: visible } 18%, 70% { opacity: 1; visibility: visible } 100% { opacity: 0; visibility: hidden } }
+  @media (min-width: 700px) {
+    #app { max-width: 1060px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; column-gap: 8px } #bar, #net { grid-column: 1 / -1 }
+    #left { position: sticky; top: 56px; max-height: calc(100dvh - 60px); overflow: auto } #crow { margin-top: 0 }
+  }
+  @media (min-width: 700px) and (max-height: 480px) { #scene { aspect-ratio: 5 / 2 } .seat .pic { aspect-ratio: 2 } .seat .pic svg { margin-top: -24% } }
+  @media (max-width: 340px) { .act { font-size: 14px } .seat { font-size: 12px } #cap b { font-size: 21px } .row { grid-template-columns: 64px 1fr auto } .row .pic { width: 64px } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+</style>
+</head>
+<body>
+<div id="app" hidden>
+  <header id="bar"></header>
+  <div id="net" role="status" hidden></div>
+  <div id="left"><div id="scene"></div><div id="meters"></div><div id="seats" class="four"></div><button id="goal" type="button"></button></div>
+  <div id="right"><section id="crow" aria-live="polite"></section><main id="main"></main></div>
+</div>
+<div id="cover"></div>
+<dialog id="dlg"></dialog>
+<div id="card" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
+<script src="engine.js"></script>
+<script src="story.js"></script>
+<script src="art.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k || k === '')); return e };
+const pic = (svg, cls = 'pic') => el('div', { className: cls, innerHTML: svg });      // art.js 의 고정된 그림만 넣는다
+const enc = s => new TextEncoder().encode(s);
+const TAB = new URLSearchParams(location.search).get('p') || '';   // 한 브라우저에서 여러 명을 띄울 때 저장값 구분 (?p=2)
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem('fm' + TAB + k)) } catch { return null } },
+  set(k, v) { try { localStorage.setItem('fm' + TAB + k, JSON.stringify(v)) } catch { } }
+};
+const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', AWAY_MS = 30000;
+const rand = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ABC[b % 32]).join('');
+const guessLang = (navigator.language || 'en').slice(0, 2);
+let lang = TEXT[store.get('lang')] ? store.get('lang') : TEXT[guessLang] ? guessLang : 'en', t = TEXT[lang];
+let id = store.get('id'); if (!id) store.set('id', id = rand(16));
+
+// ponytail: 통신 부분은 number-tiles 에서 복사. 세 번째 게임이 생기면 파일 하나로 합친다.
+// ---------- 중계: 공용 MQTT 서버 두 곳에 동시에 붙는다. 하나가 죽어도 게임은 이어진다 ----------
+// 내용은 방 코드로 만든 키로 암호화한다. ponytail: 공용 무료 서버라 보장은 없다. 자주 쓰게 되면 여기 주소만 전용 서버로 교체.
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+let key, base, nets = [];
+async function useRoom(code) {
+  const m = await crypto.subtle.importKey('raw', enc(code), 'PBKDF2', false, ['deriveBits']);
+  const b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc('fog-manor'), iterations: 100000 }, m, 384));
+  base = 'fog-manor/' + Array.from(b.slice(0, 16), x => x.toString(16).padStart(2, '0')).join('') + '/';
+  key = await crypto.subtle.importKey('raw', b.slice(16), 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+function connect(url, topic, onReady, onMsg) {
+  const str = s => { const b = enc(s); return [b.length >> 8, b.length & 255, ...b] };
+  const pkt = (type, body) => { const len = []; let n = body.length; do { len.push(n % 128 | (n > 127 ? 128 : 0)); n >>= 7 } while (n); return Uint8Array.from([type, ...len, ...body]) };
+  const net = { ready: false, heard: 0 };
+  let ws, buf, patience = 4000;
+  function redo() { net.ready = false; const old = ws; ws = null; old.onopen = old.onmessage = old.onclose = null; old.close(); go() }
+  function go() {
+    buf = new Uint8Array(0); net.heard = Date.now();
+    const me = ws = new WebSocket(url, 'mqtt');
+    ws.binaryType = 'arraybuffer';
+    setTimeout(() => { if (me === ws && me.readyState === 0) { patience = Math.min(patience * 2, 20000); redo() } }, patience);   // 첫 연결이 가끔 10초쯤 멈춘다
+    ws.onopen = () => me.send(pkt(0x10, [...str('MQTT'), 4, 2, 0, 30, ...str('fm' + rand(16))]));
+    ws.onclose = () => { if (me === ws) { net.ready = false; setTimeout(go, 2000) } };
+    ws.onmessage = e => {
+      net.heard = Date.now();
+      const add = new Uint8Array(e.data), all = new Uint8Array(buf.length + add.length); all.set(buf); all.set(add, buf.length); buf = all;
+      for (;;) {
+        let len = 0, i = 1, shift = 0, more = true;
+        while (more && i < buf.length) { len |= (buf[i] & 127) << shift; shift += 7; more = buf[i++] > 127 }
+        if (more || buf.length < i + len) return;
+        const type = buf[0] >> 4, body = buf.slice(i, i + len); buf = buf.slice(i + len);
+        if (type === 2) me.send(pkt(0x82, [0, 1, ...str(topic), 0]));
+        else if (type === 9) { net.ready = true; patience = 4000; onReady() }
+        else if (type === 3) onMsg(body.slice(2 + (body[0] << 8 | body[1])));
+      }
+    };
+  }
+  net.send = (tp, bytes) => { if (net.ready && ws.readyState === 1) ws.send(pkt(0x30, [...str(tp), ...bytes])) };
+  net.check = limit => {                                            // 폰이 잠들었다 깨면 소켓이 죽은 채 열린 것처럼 보인다
+    if (ws.readyState === 1) ws.send(pkt(0xC0, []));
+    if (Date.now() - net.heard > limit) redo();
+  };
+  go(); return net;
+}
+async function post(to, obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc(JSON.stringify(obj))));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
+  for (const n of nets) n.send(base + to, out);
+}
+function listen(topic, onReady, onMsg) {
+  nets = BROKERS.map(u => connect(u, base + topic, onReady, async b => {
+    let m; try { m = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)))) } catch { return }
+    if (m && typeof m === 'object') onMsg(m);
+  }));
+}
+setInterval(() => nets.forEach(n => n.check(25000)), 10000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { nets.forEach(n => n.check(12000)); if (room && !S) hi(); awake() } });
+const awake = () => { if (room) navigator.wakeLock?.request('screen').catch(() => { }) };
+
+
+// ---------- 방장: 진짜 상태 S 는 방장 브라우저에만 있다 ----------
+let room = '', S = null, seen = {}, wasOnline = '', lastTick = 0;
+const cleanName = s => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 12) || '?';
+const online = () => S.seats.map((p, i) => i === 0 || !!p.bot || Date.now() - (seen[p.id] || 0) < 12000);
+function sendView(i, rej) {
+  const v = viewFor(S, i, online(), Date.now()); if (rej) v.rej = rej;
+  if (i === 0) accept(v); else if (!S.seats[i].bot) post(S.seats[i].id, v);
+}
+function commit() { S.v++; wasOnline = online().join(); store.set('host', { room, S }); S.seats.forEach((_, i) => sendView(i)) }
+function act(i, m) { const err = apply(S, i, m, Date.now()); if (!err) commit(); return err }
+function hostMsg(m) {
+  if (typeof m.id !== 'string' || !/^[A-Z2-9]{16}$/.test(m.id)) return;
+  const i = S.seats.findIndex(p => p.id === m.id);
+  if (i === 0) return;
+  if (i < 0) {
+    if (m.k !== 'hi') return;
+    if (S.phase !== 'lobby') return post(m.id, { err: 'started' });
+    if (S.seats.length >= SEATS) return post(m.id, { err: 'full' });
+    S.seats.push({ id: m.id, name: cleanName(m.name), score: 0 }); seen[m.id] = Date.now();
+    return commit();
+  }
+  seen[m.id] = Date.now();
+  if (m.k === 'act') { const err = act(i, m); if (err) sendView(i, err === 'late' ? undefined : err) }
+  else if (m.v < S.v) sendView(i);
+  else post(m.id, { same: 1, left: timed(S) ? S.began + LIMIT[S.phase] - Date.now() : null });
+}
+function tick() {
+  const now = Date.now(), gap = now - lastTick; lastTick = now;
+  if (gap > 5000) { S.began += gap; for (const k in seen) seen[k] += gap }     // 방장 폰이 잠든 동안은 시간을 세지 않는다
+  const on = online(), step = S.step; let moved = false;
+  if (S.phase === 'lobby') { if (on.includes(false)) { S.seats = S.seats.filter((_, i) => on[i]); commit() } return }
+  for (const i of waiting(S)) {                                      // 컴퓨터는 잠깐 생각하고, 시간이 지났거나 나간 사람은 컴퓨터가 대신 고른다
+    const after = S.seats[i].bot ? 1800 + (step * 7 + i * 11) % 5 * 500 : !timed(S) ? Infinity : on[i] ? LIMIT[S.phase] + 1500 : AWAY_MS;
+    if (S.step === step && now > S.began + after && !apply(S, i, autoMove(S, i), now)) moved = true;
+  }
+  if (moved || on.join() !== wasOnline) commit();
+}
+async function hostRoom(code, saved) {
+  // 방장이 자기 초대 링크를 다시 열면 새 탭이 방장을 넘겨받고 옛 탭은 물러난다
+  navigator.locks?.request('fm' + TAB + code, { steal: true }, () => new Promise(() => { })).catch(() => leave('moved'));
+  await useRoom(code); room = code; history.replaceState(null, '', '#' + code);
+  S = saved || { v: 0, phase: 'lobby', seats: [{ id, name: myName(), score: 0 }] };
+  const now = Date.now(); lastTick = S.began = now; S.seats.forEach(p => seen[p.id] = now);
+  listen('h', () => render(), hostMsg);
+  setInterval(tick, 1000); awake(); commit();
+}
+function startGame() { begin(S, Date.now()); commit() }
+function backToLobby() { S.phase = 'lobby'; S.seats = S.seats.filter(p => !p.bot); commit() }
+
+// ---------- 참가자 ----------
+let hostSeen = 0, joinAt = 0, pending = null;
+const hi = () => post('h', pending || { k: 'hi', id, name: myName(), v: V ? V.v : 0 });
+async function joinRoom(code) {
+  await useRoom(code); room = code; history.replaceState(null, '', '#' + code);
+  store.set('room', code); joinAt = Date.now(); listen(id, hi, accept); render(); awake();
+  setInterval(() => {
+    if (pending || Date.now() - hostSeen > 3500) hi();
+    if (!V && Date.now() - joinAt > 15000) leave(nets.some(n => n.ready) ? 'noHost' : 'offline');
+    if ((Date.now() - hostSeen > 12000) !== lost) { lost = !lost; render() }
+  }, 2000);
+}
+function leave(why) {
+  sessionStorage.setItem('fmwhy' + TAB, why || ''); history.replaceState(null, '', location.pathname + location.search); location.reload();
+}
+
+// ---------- 내 화면 상태 ----------
+let V = null, lost = false, endsAt = 0, pick = null, draft = [null, null, null, null], bag = [], shownAt = 0;
+const myName = () => cleanName(store.get('name'));
+const myGo = () => !!V?.wait?.includes(V.me) && !pending;            // 내가 골라야 하는 때
+const settled = () => performance.now() - shownAt > 400;             // 화면이 막 바뀐 순간의 연타 방지
+function accept(m) {
+  if (m.err) return leave(m.err === 'full' ? 'full' : 'started');
+  hostSeen = Date.now();
+  if (m.same) { endsAt = m.left === null ? 0 : hostSeen + m.left; return }
+  if (V && (m.v < V.v || (m.v === V.v && !m.rej))) return;
+  const moved = !V || V.step !== m.step || V.phase !== m.phase, page = !V || V.phase !== m.phase || V.ch !== m.ch, had = myGo();
+  V = m; endsAt = m.left === null ? 0 : hostSeen + m.left;
+  if (moved || m.rej || !m.wait?.includes(m.me)) pending = null;
+  if (moved || m.rej) { pick = null; shownAt = performance.now() }
+  if (page) { draft = [null, null, null, null]; bag = [] }
+  if (m.rej) toast(t.reject);
+  render();
+  if (page) { scrollTo(0, 0); if (V.phase === 'turn') chapterCard() }
+  if (V.phase === 'turn' && moved && myGo() && !had) { navigator.vibrate?.(80); if (!page) $('main').scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+}
+function send(m) {
+  if (!myGo()) return;
+  m = { ...m, k: 'act', id, step: V.step };
+  if (S) { const err = act(0, m); if (err) { pick = null; toast(t.reject); render() } return }
+  pending = m; hi(); render();
+}
+// pick: c 행동, t 행동 대상, use 도구(undefined = 아직 안 고름, null = 안 씀), ut 도구 대상
+function set(more) { if (!settled()) return; pick = { ...pick, ...more }; turnPage() }
+function turnPage() { shownAt = performance.now(); render(); $('main').scrollIntoView({ block: 'start' }) }
+
+// ---------- 해설자 ----------
+function story() {
+  const act = c => t.scenes[V.route[V.ch]]?.acts[c]?.[0];
+  const lines = narrate(V).map(x => {
+    if (x.k === 'tool') return t.tools[x.tool][2];
+    const all = t.narr[x.k], f = all[V.ch % all.length], a = x.k === 'lies' ? [x.n] : x.k === 'denied' ? [act(x.c)] : x.k === 'exposed' ? [name(x.seat), act(x.c)] : x.k === 'wrong' ? [name(x.seat), name(x.real)] : [x.seat >= 0 ? name(x.seat) : ''];
+    return typeof f === 'function' ? f(...a) : f;
+  });
+  if (V.phase === 'intro') lines.unshift(t.intro);
+  if (V.phase === 'turn') lines.push(t.scenes[V.route[V.ch]].text);
+  return lines;
+}
+
+// ---------- 그리기 ----------
+let toastTimer; const keys = {};
+function toast(s) { $('toast').textContent = s; $('toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 2800) }
+const btn = (text, cls, onclick, more) => el('button', { type: 'button', className: cls, textContent: text, onclick, ...more });
+// 내용이 바뀐 부분만 다시 그린다 (열어 둔 고르기 목록이나 읽던 글이 끊기지 않게)
+function part(where, key, make) { key = JSON.stringify([lang, key]); if (keys[where] !== key) { keys[where] = key; $(where).replaceChildren(...make().filter(Boolean)) } }
+const name = i => V.seats[i].name || t.faces[V.seats[i].look][0];
+const goalText = (g, target) => t.goals[g].map(x => typeof x === 'function' ? x(target ?? (g === 'accomplice' ? (lang === 'en' ? 'the ' : '') + t.goals.culprit[0] : t.someone)) : x);
+const sign = n => (n > 0 ? '+' : '−') + Math.abs(n);
+const actsOf = k => t.scenes[V.route[k]].acts, picsOf = k => ACTS[V.route[k]];
+const face = i => pic(FACES[V.seats[i].look], 'face');
+function langSelect() {
+  const s = el('select', { className: 'small', ariaLabel: t.lang, onchange() { store.set('lang', lang = s.value); t = TEXT[lang]; render(); if ($('dlg').open) menu() } },
+    ...Object.entries(TEXT).map(([k, v]) => el('option', { value: k, textContent: v.label })));
+  s.value = lang; return s;
+}
+function dialog(...kids) { $('dlg').replaceChildren(el('div', { className: 'stack' }, ...kids, btn(t.close, 'btn go', () => $('dlg').close()))); if (!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop = 0 }
+const rules = () => dialog(el('h2', { textContent: t.rules }), el('ul', { className: 'how' }, ...t.how.map(x => el('li', { textContent: x }))));
+const menu = () => dialog(el('div', { className: 'bar2' }, el('h2', { textContent: t.title }), langSelect()), btn(t.rules, 'btn', rules), btn(t.share, 'btn', share), btn(t.exit, 'btn', askLeave));
+function askLeave() { if (confirm(S ? t.exitHost : t.exitAsk)) leave() }
+async function share() {
+  const url = location.href;
+  try { if (navigator.share) return await navigator.share({ title: t.title, url }); await navigator.clipboard.writeText(url); toast(t.copied) }
+  catch (e) { if (e.name !== 'AbortError') prompt(t.share, url) }
+}
+function chapterCard() {
+  $('card').replaceChildren(el('span', { textContent: `${t.chapter(V.ch + 1)} · ${t.hours[V.ch]}` }), el('b', { textContent: t.scenes[V.route[V.ch]].name }));
+  $('card').classList.remove('on'); void $('card').offsetWidth; $('card').classList.add('on');
+}
+function tags(x) {
+  const T = (s, k) => el('span', { className: 'tag ' + k, textContent: s });
+  return el('div', { className: 'tags' }, x.e && T(`${t.fx.e} ${sign(x.e)}`, 'e'), x.f && T(`${t.fx.f} ${sign(x.f)}`, 'f'), ...['loot', 'spy', 'pry', 'frame', 'clear'].filter(k => x[k]).map(k => T(t.fx[k], 'x')));
+}
+function seatBox(i, onclick) {
+  const p = V.seats[i], top = Math.max(...V.seats.map(q => q.sus)), group = V.phase !== 'turn' && V.phase !== 'end';
+  return el(onclick ? 'button' : 'div', { className: `seat${V.wait.includes(i) && V.phase === 'turn' ? ' on' : ''}${p.online ? '' : ' off'}${i === V.me ? ' me' : ''}`, onclick: onclick || null, title: t.faces[p.look].join(' · ') },
+    pic(FACES[p.look]), el('b', { textContent: name(i) }), el('span', { className: p.sus && p.sus === top ? 'hot' : '', textContent: `${t.sus} ${p.sus}` }), !onclick && group && !V.wait.includes(i) && el('em', { textContent: '✓' }));
+}
+const goalRow = (g, target) => { const [n, , how] = goalText(g, target); return el('li', { className: 'goalrow' }, pic(EMBLEMS[g]), el('div', {}, el('b', { textContent: n }), el('div', { textContent: how }))) };
+function secretCard() {
+  const [n, why, how] = goalText(V.goal, V.target === null ? undefined : name(V.target));
+  return el('section', { className: 'panel secret' }, pic(EMBLEMS[V.goal]), el('div', { className: 'head' }, el('div', { className: 'dim', textContent: t.secret }), el('h2', { textContent: n }), el('p', { className: 'serif', textContent: why }), el('p', { textContent: how })));
+}
+function poolCard() {
+  return el('section', { className: 'panel' }, el('div', { className: 'head' }, el('h3', { textContent: V.real ? t.real : t.pool }), !V.real && el('p', { className: 'dim', textContent: t.poolNote })), el('ul', { className: 'list' }, ...(V.real || V.pool).map(g => goalRow(g))));
+}
+// 한 장에서 실제로 일어난 일과 말의 비교
+function results(k) {
+  const h = V.hist[k];
+  return actsOf(k).map(([n, trace], c) => {
+    const who = h.claims.filter(x => x.claim === c).map(x => name(x.seat)), real = h.counts[c];
+    return el('div', { className: 'row' + (real ? '' : ' none') }, pic(picsOf(k)[c]), el('div', {}, el('b', { className: 'serif', textContent: real ? trace : `${n}: ${t.notYet}` }), el('div', { className: 'dim' + (who.length > real ? ' lie' : ''), textContent: `${t.saidBy}: ${who.join(', ') || t.nobody}` })), el('b', { textContent: t.real1(real) }));
+  });
+}
+function changes(k) {
+  const h = V.hist[k], T = (s, c) => el('span', { className: 'tag ' + c, textContent: s });
+  return el('div', { className: 'tags' }, h.e && T(`${t.e} ${sign(h.e)}`, 'e'), h.f && T(`${t.f} ${sign(h.f)}`, 'f'), ...h.framed.map(i => T(`${name(i)} ${t.sus} +2`, 'x')), ...h.cleared.map(i => T(`${name(i)} ${t.sus} −2`, 'x')),
+    ...(h.votes || []).map((n, i) => n ? T(`${t.votes}: ${name(i)} ${n}`, '') : null));
+}
+function usedTools(k) { const u = V.hist[k].used; return u.length > 0 && el('div', { className: 'stack2' }, el('h3', { textContent: t.usedTools }), ...u.map(x => toolRow(x, null, 2))) }
+function secrets(k) {
+  const h = V.hist[k], out = [`${t.mine}: ${actsOf(k)[h.mine.c][0]}${h.mine.use ? ` · ${t.tools[h.mine.use][0]}` : ''}`];
+  h.spy.forEach(x => out.push(t.saw(name(x.seat), actsOf(k)[x.c][0])));
+  h.pry.forEach(x => out.push(t.notGoal(name(x.seat), t.goals[x.not][0])));
+  return el('section', { className: 'panel', style: 'border-color:var(--amber)' }, el('h3', { textContent: t.only }), ...out.map(x => el('p', { textContent: x })));
+}
+function notebook() {
+  dialog(el('h2', { textContent: t.notebook }), secretCard(), V.loot > 0 && el('p', { textContent: `${t.loot}: ${V.loot}` }), V.phase !== 'intro' && V.tools.length > 0 && el('div', { className: 'stack2' }, el('h3', { textContent: t.myTools }), ...V.tools.map(k => toolRow(k))), poolCard(),
+    ...V.hist.map((_, k) => el('details', { open: k === V.hist.length - 1 }, el('summary', { textContent: `${t.chapter(k + 1)} · ${t.scenes[V.route[k]].name}` }), el('div', { className: 'stack' }, ...results(k), usedTools(k) || '', changes(k), secrets(k)))).reverse());
+}
+const whom = x => x.spy ? t.whoSpy : x.pry ? t.whoPry : t.whoFrame;
+const toolRow = (k, onclick, line = 1) => el(onclick ? 'button' : 'div', { className: 'row gear', onclick: onclick || null }, pic(GEAR[k]), el('div', {}, el('b', { className: 'serif', textContent: t.tools[k][0] }), el('div', { className: 'dim', textContent: t.tools[k][line] })));
+const heading = (a, b) => el('div', { className: 'head' }, el('h2', { textContent: a }), b && el('p', { className: 'dim', textContent: b }));
+const waitLine = () => el('p', { className: 'dim', textContent: pending ? t.sending : t.waitN(V.wait.length) });
+function saidList() {
+  return V.said.length > 0 && el('section', { className: 'panel' }, el('h3', { textContent: t.saidList }), el('ul', { className: 'list said' }, ...V.said.map(x => el('li', {}, face(x.seat), el('span', {}, el('b', { textContent: name(x.seat) }), ` 「${actsOf(V.ch)[x.claim][0]}」`)))));
+}
+const PAGES = {
+  intro() {
+    const p = V.seats[V.me];
+    return [secretCard(), el('section', { className: 'panel secret', style: 'border-color:var(--line)' }, pic(FACES[p.look]), el('div', { className: 'head' }, el('div', { className: 'dim', textContent: t.youAre }), el('h3', { textContent: t.faces[p.look][0] }), el('p', { textContent: t.faces[p.look][1] }))),
+      ...(myGo() ? [heading(t.pack, t.packNote), ...V.tools.map(k => { const b = toolRow(k, () => { bag = bag.includes(k) ? bag.filter(x => x !== k) : [...bag, k].slice(-TAKE); document.querySelectorAll('[data-tool]').forEach(x => x.ariaPressed = String(bag.includes(x.dataset.tool))) }); b.dataset.tool = k; b.ariaPressed = String(bag.includes(k)); return b }),
+        btn(t.ready, 'btn go', () => bag.length === TAKE ? send({ tools: bag }) : toast(t.pack))] : [waitLine()]), poolCard()];
+  },
+  turn() {
+    const fx = FX[V.route[V.ch]], names = actsOf(V.ch), P = picsOf(V.ch), body = c => [pic(P[c]), el('div', { className: 'in' }, el('b', { textContent: names[c][0] }), tags(fx[c]))];
+    if (!myGo()) return [heading(pending ? t.sending : t.turnOf(name(V.wait[0]))), saidList(), el('div', { className: 'cards' }, ...names.map((_, c) => el('div', { className: 'act idle' + (V.did === c ? ' did' : '') }, ...body(c))))];
+    if (!pick) return [heading(t.act, t.actNote), el('div', { className: 'cards' }, ...names.map((_, c) => el('button', { type: 'button', className: 'act', onclick: () => set({ c, t: null, ut: null }) }, ...body(c)))), saidList()];
+    const back = btn(t.back, 'btn', () => { pick = null; turnPage() }), x = fx[pick.c];
+    if (needsTarget(x) && pick.t === null) return [heading(whom(x), names[pick.c][0]), el('div', { className: 'three' }, ...others(V.me).map(i => seatBox(i, () => set({ t: i })))), back];
+    if (pick.use === undefined && V.tools.length) return [heading(t.useTool, t.useNote), btn(t.noTool, 'btn', () => set({ use: null })), ...V.tools.map(k => toolRow(k, () => set({ use: k }))), back];
+    if (pick.use && needsTarget(TOOLS[pick.use]) && pick.ut === null) return [heading(whom(TOOLS[pick.use]), t.tools[pick.use][0]), el('div', { className: 'three' }, ...others(V.me).map(i => seatBox(i, () => set({ ut: i })))), back];
+    return [heading(t.claim, t.claimNote), ...names.map(([n], c) => el('button', { type: 'button', className: 'row', onclick: () => settled() && send({ c: pick.c, t: pick.t, use: pick.use ?? null, ut: pick.ut, claim: c }) }, pic(P[c]), el('b', { className: 'serif', textContent: n }), el('span', { className: 'tag x', textContent: c === pick.c ? t.truth : '', hidden: c !== pick.c }))), back, saidList()];
+  },
+  reveal() {
+    return [heading(t.result), changes(V.ch), ...results(V.ch), usedTools(V.ch), secrets(V.ch),
+      ...(myGo() ? [heading(t.vote, t.voteNote), el('div', { className: 'three' }, ...others(V.me).map(i => seatBox(i, () => settled() && send({ t: i }))))] : [waitLine()])];
+  },
+  final() {
+    if (!myGo()) return [waitLine()];
+    const no = i => V.hist.flatMap(h => h.pry).filter(x => x.seat === i).map(x => x.not);
+    return [heading(t.guess, t.guessNote), ...others(V.me).map(i => {
+      const s = el('select', { className: 'field', ariaLabel: name(i), onchange() { draft[i] = s.value || null } }, el('option', { value: '', textContent: t.choose }), ...(V.real || V.pool).filter(g => g !== V.goal || g === 'culprit').map(g => el('option', { value: g, textContent: t.goals[g][0], disabled: no(i).includes(g) })));
+      s.value = draft[i] || ''; s.dataset.seat = i;
+      return el('div', { className: 'panel end' }, pic(FACES[V.seats[i].look]), el('div', { className: 'head' }, el('b', { textContent: `${name(i)} · ${t.sus} ${V.seats[i].sus}` }), s));
+    }), btn(t.submit, 'btn go', () => { const g = others(V.me).map(i => draft[i]); if (g.includes(null) || new Set(g).size < 3) return toast(t.dup); send({ guess: draft }) }), btn(t.notebook, 'btn', notebook), poolCard()];
+  },
+  end() {
+    const R = V.result, order = [0, 1, 2, 3].sort((a, b) => R.pts[b] - R.pts[a]);
+    return [el('h2', { textContent: t.win(R.winners.map(name).join(', ')) }), ...order.map(i => {
+      const g = V.goals[i], [n, , how] = goalText(g, V.targets[i] === null ? undefined : name(V.targets[i]));
+      return el('section', { className: 'panel end' + (R.winners.includes(i) ? ' win' : '') }, pic(FACES[V.seats[i].look]), el('div', { className: 'head' }, el('b', { textContent: name(i) + (i === V.me ? ` (${t.me})` : '') }), el('h3', { textContent: n }), el('p', { className: 'dim', textContent: how }),
+        el('div', { className: 'tags' }, el('span', { className: 'tag ' + (R.met[i] ? 'x' : 'f'), textContent: R.met[i] ? t.met : t.unmet }), el('span', { className: 'tag', textContent: t.hits(R.hits[i]) }))), el('div', {}, el('div', { className: 'pt', textContent: t.pts(R.pts[i]) }), el('div', { className: 'dim', textContent: `${t.total} ${V.seats[i].score}` })));
+    }), S ? btn(t.again, 'btn go', backToLobby) : el('p', { className: 'dim', textContent: t.waitNext }), el('h2', { textContent: t.record }),
+    ...V.hist.map((h, k) => el('section', { className: 'panel' }, el('h3', { textContent: `${t.chapter(k + 1)} · ${t.scenes[V.route[k]].name}` }), el('table', {}, el('tr', {}, el('th'), el('th', { textContent: t.did }), el('th', { textContent: t.told })),
+      ...h.acts.map(a => el('tr', {}, el('td', { textContent: name(a.seat) }), el('td', { textContent: actsOf(k)[a.c][0] + (a.t === null ? '' : ` (${name(a.t)})`) + (a.use ? ` + ${t.tools[a.use][0]}` + (a.ut === null ? '' : ` (${name(a.ut)})`) : '') }), el('td', { className: a.claim === a.c ? '' : 'lie', textContent: actsOf(k)[a.claim][0] }))))))];
+  }
+};
+function render() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang; document.title = (myGo() ? '● ' : '') + t.title;
+  const game = !!V && V.phase !== 'lobby'; $('app').hidden = !game; $('cover').hidden = game;
+  if (game) renderGame(); else renderCover();
+}
+function renderGame() {
+  const place = V.route[V.ch], end = V.phase === 'end', hour = V.phase === 'intro' ? t.hours[0] : end ? t.after : place ? t.hours[V.ch] : t.dawn, inRoom = V.phase === 'turn' || V.phase === 'reveal';
+  part('bar', [hour, inRoom && V.ch, V.phase], () => [el('div', { id: 'info', className: 'serif', textContent: [inRoom && `${t.chapter(V.ch + 1)} / ${CHAPTERS}`, hour].filter(Boolean).join(' · ') }), el('div', { id: 'clock' }), btn(t.notebook, 'small', notebook), btn('☰', 'small', menu, { ariaLabel: t.menu })]);
+  const net = S ? '' : !nets.some(x => x.ready) ? t.offline : lost ? t.hostGone : ''; $('net').hidden = !net; $('net').textContent = net;
+  const art = inRoom ? place : end ? (V.result.arrested !== null && V.goals[V.result.arrested] === 'culprit' ? 'caught' : 'free') : 'night';
+  part('scene', [art, inRoom], () => [pic(inRoom ? ROOMS[place] : manor(art)), el('div', { id: 'cap' }, el('b', { textContent: inRoom ? t.scenes[place].name : t.title }))]);
+  part('meters', 0, () => ['e', 'f'].map(k => el('div', { className: 'meter ' + k }, t[k], el('i', {}, el('u')), el('b'))));
+  [V.E, V.F].forEach((n, i) => { const m = $('meters').children[i]; m.querySelector('u').style.width = n * 10 + '%'; m.querySelector('b').textContent = n });
+  part('seats', [V.seats, V.wait, V.phase], () => V.seats.map((_, i) => seatBox(i)));
+  part('goal', [V.goal, V.target, V.loot, V.tools], () => { const [n, , how] = goalText(V.goal, V.target === null ? undefined : name(V.target)); return [pic(EMBLEMS[V.goal]), el('span', {}, el('b', { textContent: n }), ' ' + how + (V.loot ? ` (${t.loot} ${V.loot})` : ''), el('span', { className: 'gears', title: t.myTools }, ...V.tools.map(k => pic(GEAR[k]))))] });
+  $('goal').hidden = V.phase === 'intro' || end; $('goal').onclick = notebook;
+  const lines = story();
+  part('crow', lines, () => [pic(CROW), el('div', { className: 'who' }, el('span', { className: 'dim', textContent: t.narrator })), el('div', { className: 'say' }, ...lines.map(x => el('p', { textContent: x })))]);
+  part('main', myGo() ? [V.phase, V.step, pick] : [V.phase, V.step, V.wait, !!pending], PAGES[V.phase]);
+  clock();
+}
+function clock() { const c = $('clock'); if (!c) return; const s = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)); c.textContent = endsAt && V?.wait?.length ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : ''; c.classList.toggle('hurry', s <= 15 && myGo()) }
+setInterval(clock, 500);
+
+function renderCover() {
+  const card = el('div', { className: 'card' }, el('div', { className: 'bar2' }, el('h1', { textContent: t.title }), langSelect()));
+  if (V) {
+    card.append(el('p', { className: 'dim', textContent: t.roomCode }), el('div', { className: 'code', textContent: room }), btn(t.share, 'btn', share),
+      el('ul', { className: 'who2' }, ...V.seats.map((p, i) => el('li', {}, el('span', { textContent: p.name }), el('span', { className: 'dim', textContent: [i === 0 && t.host, i === V.me && t.me, p.score && t.pts(p.score)].filter(Boolean).join(' · ') })))),
+      S ? btn(t.start, 'btn go', startGame) : el('p', { textContent: t.wait }), ...(V.seats.length < SEATS ? [el('p', { className: 'dim', textContent: t.botNote })] : []));
+    if (S && !nets.some(n => n.ready)) card.append(el('p', { className: 'dim', textContent: t.connecting }));
+    card.append(btn(t.rules, 'btn', rules), btn(t.exit, 'btn', askLeave));
+  } else if (room) card.append(el('p', { textContent: t.connecting }), btn(t.exit, 'btn', () => leave()));
+  else {
+    const nm = el('input', { className: 'field', value: store.get('name') || '', maxLength: 12, placeholder: t.name, ariaLabel: t.name, autocomplete: 'nickname' });
+    const cd = el('input', { className: 'field', value: invited, maxLength: 6, placeholder: t.code, ariaLabel: t.code, autocomplete: 'off', autocapitalize: 'characters' });
+    const go = f => () => { if (!crypto.subtle) return toast(t.https); if (!nm.value.trim()) { nm.focus(); return toast(t.needName) } store.set('name', nm.value.trim()); f() };
+    const join = go(() => { const c = cd.value.trim().toUpperCase(); /^[A-Z2-9]{6}$/.test(c) ? joinRoom(c) : toast(t.badCode) });
+    nm.oninput = () => store.set('name', nm.value.trim());
+    const f = el('form', { className: 'bar2', onsubmit(e) { e.preventDefault(); join() } }, cd, el('button', { className: invited ? 'btn go' : 'btn', style: 'width:auto', textContent: t.join }));
+    card.append(el('p', { className: 'serif', textContent: t.sub }), nm, ...(invited ? [f] : [btn(t.create, 'btn go', go(() => hostRoom(rand(6)))), f]), btn(t.rules, 'btn', rules));
+  }
+  const sky = $('sky') || el('div', { id: 'sky', innerHTML: manor('night') });
+  $('cover').replaceChildren(sky, card);
+}
+
+// ---------- 시작: 링크의 방 코드가 내가 열던 방이면 방장으로 복구 ----------
+document.body.insertAdjacentHTML('beforeend', DEFS);
+const invited = /^#[A-Z2-9]{6}$/i.test(location.hash) ? location.hash.slice(1).toUpperCase() : '';
+const saved = store.get('host'), why = sessionStorage.getItem('fmwhy' + TAB);
+sessionStorage.removeItem('fmwhy' + TAB);
+if (invited && crypto.subtle && saved?.room === invited) hostRoom(invited, saved.S);
+else if (invited && crypto.subtle && store.get('room') === invited && store.get('name')) joinRoom(invited);
+else render();
+if (why) toast(t[why] || '');
+</script>
+</body>
+</html>
